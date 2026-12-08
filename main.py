@@ -20,7 +20,11 @@ MAX_CHARS = 199
 
 
 def validate(text: str) -> None:
-    """Enforce the competition gate: 1-199 chars, one line, not blank."""
+    """Enforce the competition gate: 1-199 chars, one line, not blank.
+
+    Also rejects control characters other than the line ending checks
+    below, so the entry is clean UTF-8 prose the scorer can read as-is.
+    """
     if not isinstance(text, str):
         raise ValueError("entry must be text")
     if not (MIN_CHARS <= len(text) <= MAX_CHARS):
@@ -31,6 +35,8 @@ def validate(text: str) -> None:
         raise ValueError("entry must not be only whitespace")
     if "\n" in text or "\r" in text:
         raise ValueError("entry must be a single line")
+    if any(ord(ch) < 32 for ch in text):
+        raise ValueError("entry must not contain control characters")
 
 
 def output_path() -> str:
